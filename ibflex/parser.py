@@ -58,13 +58,20 @@ def parse(source) -> Types.FlexQueryResponse:
 
 def parse_element(
     elem: ET.Element
-) -> Types.FlexElement | tuple[Types.FlexElement, ...] | None:
+) -> Types.FlexElement | tuple[Types.FlexElement, ...] | str | None:
     """Distinguish XML data element from container element; dispatch accordingly.
 
     Flex format stores data as XML element attributes, while container elements
     have no attributes.  The only exception is <FlexStatements>, which has a
     `count` attribute as a check on its contents.
     """
+    if elem.tag == "Message":
+        #  <FlexQueryResponse><Message> carries IB's note on the whole response
+        #  as text, e.g. "The following accounts were excluded from this
+        #  statement: U1,U2". It has no attributes and no children, so the
+        #  container branch below would reduce it to an empty tuple.
+        return elem.text
+
     if elem.tag == "FlexStatements":
         #  Verify that # of contained <FlexStatement> elements matches
         #  what's reported in <FlexStatements count> attribute.

@@ -117,6 +117,26 @@ class ParseElementContainerTestCase(unittest.TestCase):
         self.assertEqual(output, (sentinel.FLEX_ELEMENT, )*6)
 
 
+class ParseMessageTestCase(unittest.TestCase):
+    """<FlexQueryResponse><Message> is read as its text."""
+    def testMessageText(self):
+        text = "The following accounts were excluded from this statement: U1,U2"
+        xml = (
+            f'<FlexQueryResponse queryName="Q" type="AF"><Message>{text}</Message>'
+            '<FlexStatements count="0"></FlexStatements></FlexQueryResponse>'
+        )
+        response = parser.parse_element(ET.fromstring(xml))
+        self.assertEqual(response.Message, text)
+
+    def testNoMessage(self):
+        xml = (
+            '<FlexQueryResponse queryName="Q" type="AF">'
+            '<FlexStatements count="0"></FlexStatements></FlexQueryResponse>'
+        )
+        response = parser.parse_element(ET.fromstring(xml))
+        self.assertIsNone(response.Message)
+
+
 class ParseDataElementTestCase(unittest.TestCase):
     def testContainedElements(self):
         #  Only FlexQueryResponse & FlexStatement may have contained elements.
